@@ -1,0 +1,98 @@
+{
+  "baseline_validation_metrics": {
+    "accuracy": 0.7483333333333333,
+    "average_precision": 0.25166666666666665,
+    "f1": 0.0,
+    "fn": 302,
+    "fp": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "roc_auc": 0.5,
+    "tn": 898,
+    "tp": 0
+  },
+  "created_at": "2026-12-07T05:03:34.962414+00:00",
+  "data_fingerprint": "3b56304600e422a605fa01923a49dab03f189ada4fb078115ff23dfc2c91984d",
+  "data_sizes": {
+    "test": 1200,
+    "train": 3600,
+    "validation": 1200
+  },
+  "git_commit": "ebcb54814cbfc21650462db17dd685e860f86c03",
+  "library_versions": {
+    "PyYAML": "6.0.4",
+    "gradio": "6.33.0",
+    "joblib": "1.6.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "python": "3.12.16",
+    "scikit-learn": "1.9.1"
+  },
+  "model_file": "model.joblib",
+  "model_sha256": "1f0d02e7b90fac3c445bddb023ee23a5bd7329086e41d28b520146a734d86afd",
+  "model_type": "logistic",
+  "purpose": "Selected deployment model",
+  "selection_metric": "average_precision",
+  "settings": {
+    "forest_max_depth": 10,
+    "forest_n_estimators": 100,
+    "logistic_c": 0.01,
+    "model_type": "logistic",
+    "registry_dir": "registry",
+    "runs_dir": "runs",
+    "seed": 42,
+    "warning_threshold": 0.5
+  },
+  "source_git_commit": "e8896e31b254325a38d1976911a64f1e6c1b0832",
+  "source_run_id": "45c0dff9824b4824ba86bdb1bab39374",
+  "source_run_name": "logistic_c_0.01",
+  "stability": {
+    "maximum": 0.7799548235419493,
+    "mean": 0.7657625435852354,
+    "minimum": 0.7492137222126359,
+    "range": 0.030741101329313403,
+    "scores": [
+      0.7799548235419493,
+      0.7681190850011207,
+      0.7492137222126359
+    ],
+    "seeds": [
+      42,
+      123,
+      2026
+    ]
+  },
+  "test_evaluated": true,
+  "test_metrics": {
+    "accuracy": 0.8458333333333333,
+    "average_precision": 0.7858415462733609,
+    "f1": 0.6262626262626263,
+    "fn": 147,
+    "fp": 38,
+    "precision": 0.8031088082901554,
+    "recall": 0.5132450331125827,
+    "roc_auc": 0.9062670540863434,
+    "tn": 860,
+    "tp": 155
+  },
+  "tie_break_rule": "Prefer logistic regression over forest; then prefer smaller C or shallower depth.",
+  "tie_tolerance": 0.005,
+  "tied_candidates": [
+    "logistic_c_0.01",
+    "logistic_c_0.1",
+    "logistic_c_1"
+  ],
+  "validation_metrics": {
+    "accuracy": 0.8508333333333333,
+    "average_precision": 0.7799548235419493,
+    "f1": 0.6537717601547389,
+    "fn": 133,
+    "fp": 46,
+    "precision": 0.786046511627907,
+    "recall": 0.5596026490066225,
+    "roc_auc": 0.9141985869998084,
+    "tn": 852,
+    "tp": 169
+  },
+  "version": "v0002"
+}

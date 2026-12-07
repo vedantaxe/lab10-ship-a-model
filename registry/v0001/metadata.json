@@ -1,0 +1,63 @@
+{
+  "baseline_validation_metrics": {
+    "accuracy": 0.7483333333333333,
+    "average_precision": 0.25166666666666665,
+    "f1": 0.0,
+    "fn": 302,
+    "fp": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "roc_auc": 0.5,
+    "tn": 898,
+    "tp": 0
+  },
+  "created_at": "2026-12-07T05:03:34.903133+00:00",
+  "data_fingerprint": "3b56304600e422a605fa01923a49dab03f189ada4fb078115ff23dfc2c91984d",
+  "data_sizes": {
+    "test": 1200,
+    "train": 3600,
+    "validation": 1200
+  },
+  "git_commit": "ebcb54814cbfc21650462db17dd685e860f86c03",
+  "library_versions": {
+    "PyYAML": "6.0.4",
+    "gradio": "6.33.0",
+    "joblib": "1.6.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "python": "3.12.16",
+    "scikit-learn": "1.9.1"
+  },
+  "model_file": "model.joblib",
+  "model_sha256": "cf17033ddc9024f4e0ccbb33a674b22be626fae8efe773fbd2107b22dc59301c",
+  "model_type": "forest",
+  "purpose": "Alternative validation-only candidate",
+  "selection_metric": "average_precision",
+  "settings": {
+    "forest_max_depth": 10,
+    "forest_n_estimators": 100,
+    "logistic_c": 1.0,
+    "model_type": "forest",
+    "registry_dir": "registry",
+    "runs_dir": "runs",
+    "seed": 42,
+    "warning_threshold": 0.5
+  },
+  "source_git_commit": "e8896e31b254325a38d1976911a64f1e6c1b0832",
+  "source_run_id": "9edb65bf47594b48b5d0251f478fcd63",
+  "source_run_name": "forest_depth_10",
+  "test_evaluated": false,
+  "validation_metrics": {
+    "accuracy": 0.8583333333333333,
+    "average_precision": 0.7724041589502258,
+    "f1": 0.7038327526132404,
+    "fn": 100,
+    "fp": 70,
+    "precision": 0.7426470588235294,
+    "recall": 0.6688741721854304,
+    "roc_auc": 0.9079853685157598,
+    "tn": 828,
+    "tp": 202
+  },
+  "version": "v0001"
+}
