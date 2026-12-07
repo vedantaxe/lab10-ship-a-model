@@ -1,0 +1,102 @@
+{
+  "baseline": {
+    "data_fingerprint": "3b56304600e422a605fa01923a49dab03f189ada4fb078115ff23dfc2c91984d",
+    "git_commit": "e8896e31b254325a38d1976911a64f1e6c1b0832",
+    "model_type": "baseline",
+    "run_id": "bafd911525ea4674b82196f625c1f492",
+    "run_name": "majority_baseline",
+    "selection_metric": "average_precision",
+    "settings": {
+      "forest_max_depth": 10,
+      "forest_n_estimators": 100,
+      "logistic_c": 1.0,
+      "model_type": "logistic",
+      "registry_dir": "registry",
+      "runs_dir": "runs",
+      "seed": 42,
+      "warning_threshold": 0.5
+    },
+    "stage": "baseline",
+    "timestamp": "2026-12-07T04:51:50.180502+00:00",
+    "validation_metrics": {
+      "accuracy": 0.7483333333333333,
+      "average_precision": 0.25166666666666665,
+      "f1": 0.0,
+      "fn": 302,
+      "fp": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "roc_auc": 0.5,
+      "tn": 898,
+      "tp": 0
+    }
+  },
+  "primary_seed": 42,
+  "selected_run": {
+    "data_fingerprint": "3b56304600e422a605fa01923a49dab03f189ada4fb078115ff23dfc2c91984d",
+    "git_commit": "e8896e31b254325a38d1976911a64f1e6c1b0832",
+    "model_type": "logistic",
+    "run_id": "45c0dff9824b4824ba86bdb1bab39374",
+    "run_name": "logistic_c_0.01",
+    "selection_metric": "average_precision",
+    "settings": {
+      "forest_max_depth": 10,
+      "forest_n_estimators": 100,
+      "logistic_c": 0.01,
+      "model_type": "logistic",
+      "registry_dir": "registry",
+      "runs_dir": "runs",
+      "seed": 42,
+      "warning_threshold": 0.5
+    },
+    "stage": "sweep",
+    "timestamp": "2026-12-07T04:51:50.275080+00:00",
+    "validation_metrics": {
+      "accuracy": 0.8508333333333333,
+      "average_precision": 0.7799548235419493,
+      "f1": 0.6537717601547389,
+      "fn": 133,
+      "fp": 46,
+      "precision": 0.786046511627907,
+      "recall": 0.5596026490066225,
+      "roc_auc": 0.9141985869998084,
+      "tn": 852,
+      "tp": 169
+    }
+  },
+  "selected_settings": {
+    "forest_max_depth": 10,
+    "forest_n_estimators": 100,
+    "logistic_c": 0.01,
+    "model_type": "logistic",
+    "registry_dir": "registry",
+    "runs_dir": "runs",
+    "seed": 42,
+    "warning_threshold": 0.5
+  },
+  "selection_metric": "average_precision",
+  "stability": {
+    "maximum": 0.7799548235419493,
+    "mean": 0.7657625435852354,
+    "minimum": 0.7492137222126359,
+    "range": 0.030741101329313403,
+    "scores": [
+      0.7799548235419493,
+      0.7681190850011207,
+      0.7492137222126359
+    ],
+    "seeds": [
+      42,
+      123,
+      2026
+    ]
+  },
+  "test_evaluated": false,
+  "tie_break_rule": "Prefer logistic regression over forest; then prefer smaller C or shallower depth.",
+  "tie_tolerance": 0.005,
+  "tied_candidates": [
+    "logistic_c_0.01",
+    "logistic_c_0.1",
+    "logistic_c_1"
+  ]
+}
