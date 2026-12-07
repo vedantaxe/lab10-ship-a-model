@@ -1,0 +1,8 @@
+seed: 42
+model_type: forest
+logistic_c: 1.0
+forest_max_depth: 10
+forest_n_estimators: 100
+warning_threshold: 0.5
+runs_dir: runs
+registry_dir: registry
