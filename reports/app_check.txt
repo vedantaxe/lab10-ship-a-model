@@ -1,0 +1,211 @@
+
+======================================================================
+STATIONWATCH - APPLICATION DEPLOYMENT VERIFICATION
+AIGC 5005 - LAB 10: SHIP A MODEL
+Author: Vedant Sharma
+======================================================================
+
+1. APPLICATION CONFIGURATION
+----------------------------------------------------------------------
+Application: StationWatch
+Framework: Gradio
+Model root: registry
+Model version: v0002
+Model type: Logistic Regression
+Logistic C: 0.01
+Warning threshold: 0.50
+Server address: 127.0.0.1
+Server port: 7860
+
+Startup commands:
+
+set MODEL_ROOT=registry
+set MODEL_VERSION=v0002
+python -m stationwatch.serve
+
+Observed startup output:
+
+StationWatch loaded model v0002 from registry
+* Running on local URL:  http://127.0.0.1:7860
+* To create a public link, set `share=True` in `launch()`.
+
+Result: PASS
+
+
+2. DEFAULT VALID INPUT
+----------------------------------------------------------------------
+Hour: 17
+Weekday: Monday
+Temperature: 22
+Rainfall: 0
+Capacity: 23
+Available bikes: 3
+Event nearby: False
+Minutes since restock: 180
+
+Observed browser probability:
+0.5569277853296757
+
+Observed command-line probability:
+0.5569277853296757
+
+Observed recommendation:
+
+WARNING: Elevated empty-station risk. Review station conditions
+and consider redistribution.
+
+Browser and command-line predictions matched exactly.
+
+Result: PASS
+
+
+3. HIGH-RISK SCENARIO
+----------------------------------------------------------------------
+Hour: 17
+Weekday: Monday
+Temperature: 25
+Rainfall: 0
+Capacity: 23
+Available bikes: 1
+Event nearby: True
+Minutes since restock: 600
+
+Observed browser probability:
+0.9239485751575534
+
+Observed recommendation:
+
+WARNING: Elevated empty-station risk. Review station conditions
+and consider redistribution.
+
+Result: PASS
+
+
+4. LOWER-RISK SCENARIO
+----------------------------------------------------------------------
+Hour: 11
+Weekday: Sunday
+Temperature: 18
+Rainfall: 0
+Capacity: 23
+Available bikes: 20
+Event nearby: False
+Minutes since restock: 30
+
+Observed browser probability:
+0.00918358479586869
+
+Observed recommendation:
+
+Below warning threshold. Continue monitoring station conditions.
+
+Result: PASS
+
+
+5. INVALID INPUT
+----------------------------------------------------------------------
+Station capacity: 23
+Available bikes: 30
+
+The application rejected the invalid input and displayed the
+following error notification:
+
+Available bikes must be between 0 and 23.
+
+No valid prediction was returned for the invalid request.
+
+Result: PASS
+
+
+6. RECOVERY AFTER INVALID INPUT
+----------------------------------------------------------------------
+Available bikes were corrected to a valid value.
+
+Observed browser probability:
+0.5557846213797704
+
+Observed recommendation:
+
+WARNING: Elevated empty-station risk. Review station conditions
+and consider redistribution.
+
+The application successfully returned a valid prediction after
+the invalid request without requiring a server restart.
+
+The recovery probability differed slightly from the original
+default scenario. Exact equality of all recovery inputs was
+not independently verified.
+
+Result: PASS
+
+
+7. MISSING MODEL VERSION
+----------------------------------------------------------------------
+Commands:
+
+set MODEL_ROOT=registry
+set MODEL_VERSION=v9999
+python -m stationwatch.serve
+
+Observed startup error:
+
+StationWatch startup error: Model version 'v9999' not found.
+Available versions: v0001, v0002
+
+The application refused to start with a nonexistent model
+version and identified the available registered versions.
+
+The environment variable was restored to v0002.
+
+Result: PASS
+
+
+8. AUTOMATED VERIFICATION
+----------------------------------------------------------------------
+Application-specific tests: 38 passed
+Application-specific test duration: 10.06 seconds
+
+Complete automated test suite: 142 passed
+Complete test duration: 12.66 seconds
+
+Ruff linting: All checks passed!
+
+Result: PASS
+
+
+9. LIMITATIONS
+----------------------------------------------------------------------
+The application was verified locally on Windows using Python
+3.12.16 and Gradio.
+
+Manual scenarios were specified independently of the official
+held-out test partition. No additional held-out test evaluation
+was performed during application verification.
+
+The model was trained on synthetic data. These application
+checks demonstrate functional deployment, input validation,
+model loading and prediction behavior. They do not establish
+real-world predictive accuracy or probability calibration.
+
+Public hosting, concurrent user load and production security
+were not evaluated.
+
+
+======================================================================
+FINAL APPLICATION VERIFICATION SUMMARY
+======================================================================
+[PASS] Registered model loaded successfully.
+[PASS] Gradio server started on port 7860.
+[PASS] Browser and command-line default predictions matched.
+[PASS] High-risk scenario generated an appropriate warning.
+[PASS] Lower-risk scenario generated an appropriate recommendation.
+[PASS] Invalid input was rejected.
+[PASS] Clear validation error was displayed.
+[PASS] Application recovered after invalid input.
+[PASS] Missing model version was rejected.
+[PASS] Available model versions were displayed.
+[PASS] All 38 application-specific tests passed.
+[PASS] All 142 automated tests passed.
+
+FINAL STATUS: LOCAL APPLICATION VERIFICATION PASSED
+======================================================================
