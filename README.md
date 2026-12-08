@@ -1,0 +1,1104 @@
+
+
+\# stationwatch: will this station run out of bikes?
+
+
+
+\*\*AIGC 5005 — Lab 10: Ship a Model\*\*
+
+
+
+\*\*Author:\*\* Vedant Sharma  
+
+\*\*Institution:\*\* Humber Polytechnic
+
+
+
+Model card: \[Shipped model — v0002](registry/v0002/MODEL\_CARD.md)
+
+
+
+Run (Windows Command Prompt / Miniconda Prompt):
+
+
+
+```cmd
+
+set MODEL\_ROOT=registry
+
+set MODEL\_VERSION=v0002
+
+python -m stationwatch.serve
+
+```
+
+
+
+\## What it does
+
+
+
+StationWatch is a reproducible machine learning application
+
+designed to support bicycle redistribution decisions for
+
+Lakeshore Bike Share.
+
+
+
+It estimates the probability that a bike-share station will
+
+run out of bicycles during the next hour using eight station,
+
+weather and operational features.
+
+
+
+The application displays a probability between zero and one
+
+and issues an operational warning when the probability reaches
+
+the configured warning threshold.
+
+
+
+The project demonstrates:
+
+
+
+\- Validated external configuration.
+
+\- Reproducible data preparation.
+
+\- Experiment tracking and fair model selection.
+
+\- Versioned model storage and integrity verification.
+
+\- Automatically generated model cards.
+
+\- Local deployment through Gradio.
+
+\- Automated testing and reproducibility checks.
+
+
+
+The application is a decision-support demonstration trained
+
+on synthetic data, not a validated production forecasting system.
+
+
+
+\## How to run it
+
+
+
+Run all commands from the repository root.
+
+
+
+\### 1. Clone the repository
+
+
+
+```bash
+
+git clone https://github.com/vedantaxe/lab10-ship-a-model.git
+
+cd lab10-ship-a-model
+
+```
+
+
+
+\### 2. Create and activate the environment
+
+
+
+```bash
+
+conda env create -f environment.yml
+
+conda activate lab10-ship-a-model
+
+```
+
+
+
+The environment uses Python 3.12 and the conda-forge channel.
+
+The development requirements install StationWatch in editable
+
+mode.
+
+
+
+If the environment already exists, activate it instead of
+
+creating it again.
+
+
+
+\### 3. Verify the installation
+
+
+
+```bash
+
+python -m pip check
+
+python -c "import sklearn, gradio, yaml, stationwatch; print('Imports OK')"
+
+```
+
+
+
+\### 4. Reproduce the validation experiments
+
+
+
+```bash
+
+python -m stationwatch.cli sweep --config configs/base.yaml
+
+```
+
+
+
+This command runs the majority-label baseline, six candidate
+
+experiments and three seed-stability experiments.
+
+
+
+It writes validation experiment records to:
+
+
+
+\- `runs/runs.jsonl`
+
+\- `reports/results.csv`
+
+\- `reports/selection.json`
+
+
+
+The sweep does not evaluate the held-out test partition.
+
+
+
+Run identifiers, timestamps and Git commit identifiers may
+
+differ between reproductions. The numerical metrics and data
+
+fingerprints should remain identical under the pinned environment
+
+and matching configuration.
+
+
+
+The original final test results are preserved in
+
+`reports/final.json`. Do not rerun finalization merely to
+
+reproduce the validation sweep.
+
+
+
+\### 5. Start the application
+
+
+
+Windows Command Prompt or Miniconda Prompt:
+
+
+
+```cmd
+
+set MODEL\_ROOT=registry
+
+set MODEL\_VERSION=v0002
+
+python -m stationwatch.serve
+
+```
+
+
+
+PowerShell:
+
+
+
+```powershell
+
+$env:MODEL\_ROOT = "registry"
+
+$env:MODEL\_VERSION = "v0002"
+
+python -m stationwatch.serve
+
+```
+
+
+
+Linux or macOS:
+
+
+
+```bash
+
+MODEL\_ROOT=registry MODEL\_VERSION=v0002 python -m stationwatch.serve
+
+```
+
+
+
+Open:
+
+
+
+http://127.0.0.1:7860
+
+
+
+Press Ctrl+C in the terminal to stop the server.
+
+
+
+\### 6. Run the automated checks
+
+
+
+```bash
+
+python -m ruff format --check .
+
+python -m ruff check .
+
+python -m pytest
+
+```
+
+
+
+\## Configuration
+
+
+
+StationWatch uses a frozen, validated Config dataclass.
+
+
+
+Configuration precedence, from weakest to strongest:
+
+
+
+1\. Default values in the code.
+
+2\. Settings from a YAML configuration file.
+
+3\. STATIONWATCH\_\* environment variables.
+
+4\. Explicit command-line overrides.
+
+
+
+Invalid values and unknown setting names are rejected.
+
+
+
+The repository provides two configuration files:
+
+
+
+\- `configs/base.yaml`
+
+\- `configs/forest.yaml`
+
+
+
+The `.env.example` file documents supported environment
+
+variables without including secret values. It is a reference
+
+file; set the environment variables explicitly in your shell.
+
+
+
+The actual `.env` file, runtime logs and generated caches are
+
+excluded from Git.
+
+
+
+\### Configuration settings
+
+
+
+| Setting | Default |
+
+|---|---|
+
+| seed | 42 |
+
+| model\_type | logistic |
+
+| logistic\_c | 1.0 |
+
+| forest\_max\_depth | 10 |
+
+| forest\_n\_estimators | 100 |
+
+| warning\_threshold | 0.5 |
+
+| runs\_dir | runs |
+
+| registry\_dir | registry |
+
+
+
+The selected model uses logistic\_c = 0.01.
+
+
+
+Example command-line override:
+
+
+
+```bash
+
+python -m stationwatch.cli sweep --config configs/base.yaml --seed 42
+
+```
+
+
+
+\## Data and split
+
+
+
+The supplied `bike\_data.py` file is preserved unchanged.
+
+
+
+The dataset is generated by calling `make\_station\_hours()`
+
+with its default arguments.
+
+
+
+It contains 6,000 synthetic station-hour records with eight
+
+predictor features and one binary target.
+
+
+
+\### Input features
+
+
+
+| Feature | Description |
+
+|---|---|
+
+| hour | Hour of the day, 5 to 22 |
+
+| weekday | Day of the week, 0 to 6 |
+
+| temp\_c | Temperature in Celsius |
+
+| rain\_mm | Rainfall in millimetres |
+
+| capacity | Station bicycle capacity |
+
+| bikes\_now | Bicycles currently available |
+
+| event\_nearby | Nearby event indicator |
+
+| minutes\_since\_restock | Minutes since the last restock |
+
+
+
+The target is `runs\_empty`, where 1 indicates that a station
+
+runs out of bicycles during the following hour.
+
+
+
+\### Class distribution
+
+
+
+| Class | Count | Percentage |
+
+|---|---:|---:|
+
+| Does not run empty | 4491 | 74.85% |
+
+| Runs empty | 1509 | 25.15% |
+
+| Total | 6000 | 100% |
+
+
+
+The dataset was divided using a stratified 60/20/20 split
+
+with primary seed 42.
+
+
+
+| Partition | Records | Percentage |
+
+|---|---:|---:|
+
+| Training | 3600 | 60% |
+
+| Validation | 1200 | 20% |
+
+| Test | 1200 | 20% |
+
+
+
+The partitions do not overlap.
+
+
+
+All candidate models are trained on the training partition
+
+and compared using validation data.
+
+
+
+The primary test partition remains fixed during seed-stability
+
+experiments. Only the development partition is resplit.
+
+
+
+The held-out test partition was evaluated once, after model
+
+selection, for the selected model only.
+
+
+
+\### Training data fingerprint
+
+
+
+```text
+
+3b56304600e422a605fa01923a49dab03f189ada4fb078115ff23dfc2c91984d
+
+```
+
+
+
+The SHA-256 fingerprint identifies the training rows used in
+
+the primary experiments.
+
+
+
+The original dataset generator also has a verified SHA-256:
+
+
+
+```text
+
+be606870574f0f0856f4c6424ea9363b31a30c9455621bb9100572a2e29659a1
+
+```
+
+
+
+\## Experiments
+
+
+
+\### Selection metric
+
+
+
+Average precision (AP) was selected as the primary metric
+
+because approximately one quarter of the records represent
+
+empty-station events.
+
+
+
+Accuracy alone can be misleading. A majority-label classifier
+
+achieves approximately 75% accuracy without detecting any
+
+empty-station events.
+
+
+
+Average precision summarizes precision-recall performance
+
+across classification thresholds and emphasizes the model's
+
+ability to identify positive events.
+
+
+
+\### Validation experiments
+
+
+
+| Model | Setting | AP | ROC-AUC | Accuracy | F1 |
+
+|---|---|---:|---:|---:|---:|
+
+| Majority baseline | Most frequent | 0.251667 | 0.500000 | 0.748333 | 0.000000 |
+
+| Logistic regression | C=0.01 | 0.779955 | 0.914199 | 0.850833 | 0.653772 |
+
+| Logistic regression | C=0.1 | 0.778654 | 0.915161 | 0.845833 | 0.680484 |
+
+| Logistic regression | C=1.0 | 0.777976 | 0.915076 | 0.845000 | 0.682594 |
+
+| Random forest | Depth=5 | 0.772360 | 0.910496 | 0.848333 | 0.664207 |
+
+| Random forest | Depth=10 | 0.772404 | 0.907985 | 0.858333 | 0.703833 |
+
+| Random forest | Depth=20 | 0.747529 | 0.900485 | 0.851667 | 0.695205 |
+
+
+
+The random forests use 100 estimators.
+
+
+
+\### Model selection
+
+
+
+Logistic regression with C=0.01 achieved the highest primary
+
+validation average precision.
+
+
+
+The three logistic regression candidates were effectively tied
+
+under the predefined AP tolerance of 0.005.
+
+
+
+The tie-break rule favours logistic regression over random
+
+forest, then stronger logistic regularization or shallower
+
+forest depth within the corresponding model family.
+
+
+
+Logistic regression with C=0.01 was therefore selected.
+
+
+
+The best random forest AP was only approximately 0.00755
+
+below the selected logistic regression. This difference is
+
+smaller than the selected model's observed seed range, so the
+
+results do not establish general superiority of logistic
+
+regression over random forest.
+
+
+
+\### Seed-stability analysis
+
+
+
+| Seed | Validation AP |
+
+|---|---:|
+
+| 42 | 0.779955 |
+
+| 123 | 0.768119 |
+
+| 2026 | 0.749214 |
+
+
+
+| Statistic | Value |
+
+|---|---:|
+
+| Mean | 0.765763 |
+
+| Minimum | 0.749214 |
+
+| Maximum | 0.779955 |
+
+| Range | 0.030741 |
+
+
+
+The selected configuration consistently exceeded the primary
+
+majority-label baseline, although validation performance
+
+varied across development splits.
+
+
+
+\### Final held-out test results
+
+
+
+Only the selected model, v0002, was evaluated on the held-out
+
+test partition.
+
+
+
+| Metric | Test result |
+
+|---|---:|
+
+| Average precision | 0.785842 |
+
+| ROC-AUC | 0.906267 |
+
+| Accuracy | 0.845833 |
+
+| Precision | 0.803109 |
+
+| Recall | 0.513245 |
+
+| F1 score | 0.626263 |
+
+
+
+Confusion matrix at the warning threshold of 0.50:
+
+
+
+| Actual / Predicted | Not empty | Empty |
+
+|---|---:|---:|
+
+| Not empty | 860 | 38 |
+
+| Empty | 147 | 155 |
+
+
+
+The model detected 155 of 302 actual empty-station events.
+
+It missed 147 events and generated 38 false alarms.
+
+
+
+Despite achieving 84.58% accuracy, the model missed approximately
+
+48.68% of positive events at the chosen warning threshold.
+
+
+
+This is an important operational limitation.
+
+
+
+\### Experiment traceability
+
+
+
+The experiment records include:
+
+
+
+\- Unique run identifiers and timestamps.
+
+\- Model settings.
+
+\- Validation metrics.
+
+\- Training data fingerprints.
+
+\- Git commit identifiers.
+
+
+
+The committed experimental evidence is available in:
+
+
+
+\- \[Experiment results](reports/results.csv)
+
+\- \[Selection and stability analysis](reports/selection.json)
+
+\- \[Final test results](reports/final.json)
+
+
+
+Runtime JSONL logs are generated locally and ignored by Git.
+
+
+
+\## Versions
+
+
+
+Two immutable model versions are committed.
+
+
+
+| Version | Model | Purpose | Test evaluated |
+
+|---|---|---|---|
+
+| v0001 | Random forest, depth=10 | Alternative candidate | No |
+
+| v0002 | Logistic regression, C=0.01 | Selected deployment model | Yes |
+
+
+
+The random forest alternative was retained because it achieved
+
+the highest validation F1 score among the forest candidates.
+
+
+
+Each version contains:
+
+
+
+\- `model.joblib`
+
+\- `metadata.json`
+
+\- `MODEL\_CARD.md`
+
+
+
+The registry assigns new version identifiers without
+
+overwriting existing versions.
+
+
+
+Metadata records configuration settings, metrics, data
+
+fingerprints, library versions and the model file SHA-256.
+
+
+
+The model file hash is verified before deserialization.
+
+
+
+\### Model cards
+
+
+
+\- \[v0001 — Random forest](registry/v0001/MODEL\_CARD.md)
+
+\- \[v0002 — Logistic regression](registry/v0002/MODEL\_CARD.md)
+
+
+
+Regenerate the cards from the saved metadata:
+
+
+
+```bash
+
+python -m stationwatch.card
+
+```
+
+
+
+\### Model loading security
+
+
+
+Joblib model files use pickle-based serialization.
+
+
+
+Loading a malicious pickle can execute arbitrary code.
+
+Only load trusted model files generated by this project.
+
+
+
+Do not load model files received from untrusted third parties.
+
+
+
+SHA-256 verification detects changes relative to the stored
+
+hash, but does not establish authenticity if an attacker
+
+can replace both the model and its metadata.
+
+
+
+\## Running the app
+
+
+
+The shipped version is \*\*v0002\*\*.
+
+
+
+The application uses the following environment variables:
+
+
+
+| Variable | Value |
+
+|---|---|
+
+| MODEL\_ROOT | registry |
+
+| MODEL\_VERSION | v0002 |
+
+
+
+Start the application from the repository root:
+
+
+
+```cmd
+
+set MODEL\_ROOT=registry
+
+set MODEL\_VERSION=v0002
+
+python -m stationwatch.serve
+
+```
+
+
+
+The server runs locally on port 7860.
+
+
+
+The application accepts eight inputs and returns an
+
+empty-station probability and operational recommendation.
+
+
+
+The warning threshold is read from the registered model's
+
+metadata.
+
+
+
+\### Verified application scenarios
+
+
+
+| Scenario | Probability | Warning |
+
+|---|---:|---|
+
+| Default | 0.556928 | Yes |
+
+| High risk | 0.923949 | Yes |
+
+| Lower risk | 0.009184 | No |
+
+
+
+Invalid station conditions are rejected with a clear message.
+
+
+
+For example, entering 30 available bicycles at a station
+
+with capacity 23 produces:
+
+
+
+```text
+
+Available bikes must be between 0 and 23.
+
+```
+
+
+
+Requesting a nonexistent model version produces:
+
+
+
+```text
+
+StationWatch startup error: Model version 'v9999' not found.
+
+Available versions: v0001, v0002
+
+```
+
+
+
+The application does not require a server restart after an
+
+invalid prediction request.
+
+
+
+Full local verification evidence is recorded in
+
+\[reports/app\_check.txt](reports/app\_check.txt).
+
+
+
+\## Tests
+
+
+
+The project contains 142 automated test cases.
+
+
+
+| Module | Test cases |
+
+|---|---:|
+
+| Configuration | 31 |
+
+| Data preparation | 14 |
+
+| Training | 9 |
+
+| Experiment tracking | 7 |
+
+| CLI and selection | 9 |
+
+| Model registry | 13 |
+
+| Finalization safeguards | 11 |
+
+| Model cards | 10 |
+
+| Application serving | 38 |
+
+| Total | 142 |
+
+
+
+The tests cover:
+
+
+
+\- Configuration precedence and invalid settings.
+
+\- Stratified split sizes and partition independence.
+
+\- Deterministic metrics and training fingerprints.
+
+\- Model performance relative to the baseline.
+
+\- Experiment logging and best-run retrieval.
+
+\- Immutable model versions and version loading.
+
+\- Refusal of damaged model files.
+
+\- Model card headings and baseline reporting.
+
+\- Valid predictions and input validation.
+
+\- Final test evaluation safeguards.
+
+
+
+Run:
+
+
+
+```bash
+
+python -m pytest -q
+
+```
+
+
+
+The complete local test suite passed with 142 passing cases.
+
+
+
+Formatting and linting checks also passed.
+
+
+
+\## Limitations
+
+
+
+The dataset is synthetic and does not establish performance
+
+on actual Lakeshore Bike Share stations.
+
+
+
+The model has not been prospectively evaluated on real
+
+stations, unseen cities, seasonal changes or operational
+
+distribution shifts.
+
+
+
+The output probabilities have not been independently
+
+calibrated against real-world outcomes.
+
+
+
+At the warning threshold of 0.50, the selected model missed
+
+147 of 302 positive test events and generated 38 false alarms.
+
+
+
+A below-threshold prediction therefore does not guarantee
+
+that a station will remain supplied with bicycles.
+
+
+
+The application accepts some temperatures and station
+
+capacities outside the observed training values. Predictions
+
+for these conditions require additional caution.
+
+
+
+The warning threshold has not been optimized against actual
+
+redistribution costs or operational service requirements.
+
+
+
+Public hosting, concurrent user load, production security
+
+and live data integration were not tested.
+
+
+
+The application should support human operational decisions,
+
+not automatically replace them.
+
+
+
+See \[REPORT.md](REPORT.md) for the operational handover.
+
+
+
